@@ -1,182 +1,289 @@
 import random
 import streamlit as st
 
-def get_range_for_difficulty(difficulty: str):
-    if difficulty == "Easy":
-        return 1, 20
-    if difficulty == "Normal":
-        return 1, 100
-    if difficulty == "Hard":
-        return 1, 50
-    return 1, 100
+from logic_utils import (
+    get_range_for_difficulty,
+    parse_guess,
+    check_guess,
+    update_score,
+    get_temperature_hint,
+    get_progress_hint,
+)
 
+from performance import (
+    record_game,
+    analyze_performance,
+    analyze_recent_performance,
+    get_current_streak,
+    is_adaptive_ready,
+)
 
-def parse_guess(raw: str, low: int, high: int):
-    if raw is None:
-        return False, None, "Enter a guess."
+st.set_page_config(
+    page_title="The Impossible Guesser 2.0",
+    page_icon="🎮"
+)
 
-    if raw == "":
-        return False, None, "Enter a guess."
+st.title("🎮 The Impossible Guesser 2.0")
+st.caption("Think smarter. Guess better.")
 
-    try:
-        if "." in raw:
-            value = int(float(raw))
-        else:
-            value = int(raw)
-    except Exception:
-        return False, None, "That is not a number."
-
-    if value < low or value > high:
-        return False, None, f"Enter a number between {low} and {high}."
-
-    return True, value, None
-
-def check_guess(guess, secret):
-    if guess == secret:
-        return "Win", "🎉 Correct!"
-
-    if guess > secret:
-        return "Too High", "📉 Go LOWER!"
-    else:
-        return "Too Low", "📈 Go HIGHER!"
-
-def update_score(current_score: int, outcome: str, attempt_number: int):
-    if outcome == "Win":
-        points = 100 - 10 * (attempt_number + 1)
-        if points < 10:
-            points = 10
-        return current_score + points
-
-    if outcome == "Too High":
-        if attempt_number % 2 == 0:
-            return current_score + 5
-        return current_score - 5
-
-    if outcome == "Too Low":
-        return current_score - 5
-
-    return current_score
-
-st.set_page_config(page_title="Glitchy Guesser", page_icon="🎮")
-
-st.title("🎮 Game Glitch Investigator")
-st.caption("An AI-generated guessing game. Something is off.")
-
-st.sidebar.header("Settings")
+st.sidebar.header("Game Settings")
 
 difficulty = st.sidebar.selectbox(
     "Difficulty",
     ["Easy", "Normal", "Hard"],
-    index=1,
+    index=1
 )
 
 attempt_limit_map = {
     "Easy": 6,
     "Normal": 8,
-    "Hard": 5,
+    "Hard": 5
 }
-attempt_limit = attempt_limit_map[difficulty]
 
+attempt_limit = attempt_limit_map[difficulty]
 low, high = get_range_for_difficulty(difficulty)
 
 st.sidebar.caption(f"Range: {low} to {high}")
 st.sidebar.caption(f"Attempts allowed: {attempt_limit}")
 
-if "secret" not in st.session_state:
+
+def reset_game():
     st.session_state.secret = random.randint(low, high)
-
-if "attempts" not in st.session_state:
-    st.session_state.attempts = 1
-
-if "score" not in st.session_state:
+    st.session_state.attempts = 0
     st.session_state.score = 0
-
-if "status" not in st.session_state:
     st.session_state.status = "playing"
-
-if "history" not in st.session_state:
     st.session_state.history = []
+    st.session_state.difficulty = difficulty
+    st.session_state.feedback = []
+    st.session_state.round_id = (
+            st.session_state.get("round_id", 0) + 1
+    )
+
+
+if "game_history" not in st.session_state:
+    st.session_state.game_history = []
+
+if "secret" not in st.session_state:
+    reset_game()
+
+if st.session_state.get("difficulty") != difficulty:
+    reset_game()
+
 
 st.subheader("Make a guess")
 
-st.info(
-    f"Guess a number between 1 and 100. "
-    f"Attempts left: {attempt_limit - st.session_state.attempts}"
-)
-
-with st.expander("Developer Debug Info"):
-    st.write("Secret:", st.session_state.secret)
-    st.write("Attempts:", st.session_state.attempts)
-    st.write("Score:", st.session_state.score)
-    st.write("Difficulty:", difficulty)
-    st.write("History:", st.session_state.history)
+st.info(f"Guess a number between {low} and {high}.")
 
 raw_guess = st.text_input(
     "Enter your guess:",
-    key=f"guess_input_{difficulty}"
+    key=f'guess_input_{st.session_state.round_id}',
+    disabled=st.session_state.status != "playing"
 )
 
 col1, col2, col3 = st.columns(3)
+
 with col1:
-    submit = st.button("Submit Guess 🚀")
+    submit = st.button(
+        "Submit Guess 🚀",
+        disabled=st.session_state.status != "playing"
+    )
+
 with col2:
     new_game = st.button("New Game 🔁")
+
 with col3:
-    show_hint = st.checkbox("Show hint", value=True)
+    show_hint = st.checkbox("Show hints", value=True)
+
 
 if new_game:
-    st.session_state.attempts = 0
-    st.session_state.secret = random.randint(low, high)
-    st.session_state.score = 0
-    st.session_state.status = "playing"
-    st.session_state.history = []
-    st.success("New game started.")
+    reset_game()
     st.rerun()
 
-if st.session_state.status != "playing":
-    if st.session_state.status == "won":
-        st.success("You already won. Start a new game to play again.")
-    else:
-        st.error("Game over. Start a new game to try again.")
-    st.stop()
 
-if submit:
-    st.session_state.attempts += 1
+if submit and st.session_state.status == "playing":
 
-    ok, guess_int, err = parse_guess(raw_guess, low, high)
+    ok, guess_int, err = parse_guess(
+        raw_guess, low, high
+    )
 
     if not ok:
-        st.session_state.history.append(raw_guess)
         st.error(err)
+
     else:
+        previous_guess = None
+
+        if st.session_state.history:
+            previous_guess = st.session_state.history[-1]
+
+        st.session_state.attempts += 1
         st.session_state.history.append(guess_int)
 
-        outcome, message = check_guess(guess_int, st.session_state.secret)
+        outcome, message = check_guess(
+            guess_int,
+            st.session_state.secret
+        )
 
-        if show_hint:
-            st.warning(message)
+        temperature = get_temperature_hint(
+            guess_int,
+            st.session_state.secret,
+            low,
+            high
+        )
+
+        progress = get_progress_hint(
+            guess_int,
+            previous_guess,
+            st.session_state.secret
+        )
+
+        st.session_state.feedback = [
+            message,
+            temperature,
+            progress
+        ]
 
         st.session_state.score = update_score(
             current_score=st.session_state.score,
             outcome=outcome,
-            attempt_number=st.session_state.attempts,
+            attempt_number=st.session_state.attempts
         )
 
         if outcome == "Win":
-            st.balloons()
             st.session_state.status = "won"
-            st.success(
-                f"You won! The secret was {st.session_state.secret}. "
-                f"Final score: {st.session_state.score}"
+
+        elif st.session_state.attempts >= attempt_limit:
+            st.session_state.status = "lost"
+
+        if st.session_state.status in ("won", "lost"):
+            record_game(
+                st.session_state.game_history,
+                difficulty,
+                st.session_state.attempts,
+                st.session_state.status,
+                st.session_state.score
             )
-        else:
-            if st.session_state.attempts >= attempt_limit:
-                st.session_state.status = "lost"
-                st.error(
-                    f"Out of attempts! "
-                    f"The secret was {st.session_state.secret}. "
-                    f"Score: {st.session_state.score}"
-                )
+
+            st.rerun()
+
+
+if st.session_state.status == "won":
+    st.success(
+        f"You won! The secret was "
+        f"{st.session_state.secret}."
+    )
+
+elif st.session_state.status == "lost":
+    st.error(
+        f"Game over! The secret was "
+        f"{st.session_state.secret}."
+    )
+
+elif show_hint:
+    for hint in st.session_state.feedback:
+        if hint:
+            st.warning(hint)
+
 
 st.divider()
-st.caption("Built by an AI that claims this code is production-ready.")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        "Attempts Left",
+        attempt_limit - st.session_state.attempts
+    )
+
+with col2:
+    st.metric("Score", st.session_state.score)
+
+with col3:
+    st.metric("Guesses", len(st.session_state.history))
+
+
+st.subheader("Guess History")
+
+if st.session_state.history:
+    st.write(
+        ", ".join(
+            str(guess)
+            for guess in st.session_state.history
+        )
+    )
+else:
+    st.caption("No guesses yet.")
+
+
+st.divider()
+st.subheader("Player Performance")
+
+overall = analyze_performance(
+    st.session_state.game_history
+)
+
+recent = analyze_recent_performance(
+    st.session_state.game_history
+)
+
+streak = get_current_streak(
+    st.session_state.game_history
+)
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric("Games Played", overall["total_games"])
+
+with col2:
+    st.metric("Wins", overall["wins"])
+
+with col3:
+    st.metric("Losses", overall["losses"])
+
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric("Win Rate", f'{overall["win_rate"]}%')
+
+with col2:
+    st.metric("Average Attempts", overall["average_attempts"])
+
+with col3:
+    st.metric("Average Score", overall["average_score"])
+
+
+st.subheader("Recent Performance")
+
+st.caption("Based on your last five completed games.")
+
+st.write(f'Recent win rate: {recent["win_rate"]}%')
+
+if streak["status"] == "won":
+    st.success(f'Winning streak: {streak["count"]}')
+
+elif streak["status"] == "lost":
+    st.warning(f'Losing streak: {streak["count"]}')
+
+
+st.divider()
+st.subheader("AI Adaptive Difficulty")
+
+if is_adaptive_ready(st.session_state.game_history):
+    st.success("Adaptive difficulty unlocked!")
+    st.caption("AI recommendations coming soon.")
+
+else:
+    completed = overall["total_games"]
+    remaining = 5 - completed
+
+    st.progress(completed / 5)
+
+    st.info(
+        f"Complete {remaining} more game(s) "
+        "to unlock adaptive difficulty."
+    )
+
+
+st.divider()
+st.caption("The Impossible Guesser 2.0")
