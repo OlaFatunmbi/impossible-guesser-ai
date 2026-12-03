@@ -1,4 +1,3 @@
-
 from logic_utils import get_temperature_hint, get_progress_hint
 
 
