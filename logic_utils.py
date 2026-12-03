@@ -1,11 +1,33 @@
 def get_range_for_difficulty(difficulty: str):
+    if difficulty == "Beginner":
+        return 1, 10
+
     if difficulty == "Easy":
         return 1, 20
+
     if difficulty == "Normal":
         return 1, 100
+
     if difficulty == "Hard":
         return 1, 200
+
+    if difficulty == "Expert":
+        return 1, 500
+
     return 1, 100
+
+
+def get_attempt_limit(difficulty: str):
+    limits = {
+        "Beginner": 7,
+        "Easy": 6,
+        "Normal": 8,
+        "Hard": 7,
+        "Expert": 6
+    }
+
+    return limits.get(difficulty, 8)
+
 
 
 def parse_guess(raw: str, low: int, high: int):
