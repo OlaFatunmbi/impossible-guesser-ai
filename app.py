@@ -19,6 +19,11 @@ from performance import (
     is_adaptive_ready,
 )
 
+from difficulty_engine import (
+    recommend_difficulty,
+    DIFFICULTY_LEVELS
+)
+
 st.set_page_config(
     page_title="The Impossible Guesser 2.0",
     page_icon="🎮"
@@ -28,13 +33,40 @@ st.title("🎮 The Impossible Guesser 2.0")
 st.caption("Think smarter. Guess better.")
 
 st.sidebar.header("Game Settings")
-
-difficulty = st.sidebar.selectbox(
-    "Difficulty",
-    ["Beginner", "Easy", "Normal", "Hard", "Expert"],
-    index=2
+game_in_progress = (
+        st.session_state.get("status") == "playing"
+        and st.session_state.get("attempts", 0) > 0
 )
 
+game_mode = st.sidebar.radio(
+    "Game Mode",
+    ["Manual", "Adaptive"],
+    index=0,
+    disabled=game_in_progress
+)
+
+
+if "adaptive_difficulty" not in st.session_state:
+    st.session_state.adaptive_difficulty = "Normal"
+
+if "manual_difficulty" not in st.session_state:
+    st.session_state.manual_difficulty = "Normal"
+
+if game_mode == "Manual":
+    difficulty = st.sidebar.selectbox(
+        "Difficulty",
+        DIFFICULTY_LEVELS,
+        key="manual_difficulty",
+        disabled=game_in_progress
+    )
+else:
+    difficulty = st.session_state.adaptive_difficulty
+    st.sidebar.write(f"Current Difficulty: {difficulty}")
+
+if game_in_progress:
+    st.sidebar.caption(
+        "Finish your current game or start a new game to change settings."
+    )
 attempt_limit = get_attempt_limit(difficulty)
 low, high = get_range_for_difficulty(difficulty)
 
@@ -91,8 +123,20 @@ with col3:
 
 
 if new_game:
+    if game_mode == "Adaptive":
+        if st.session_state.status in ("won", "lost"):
+            st.session_state.adaptive_difficulty = recommend_difficulty(
+                st.session_state.game_history,
+                difficulty
+            )
+
+            difficulty = st.session_state.adaptive_difficulty
+            low, high = get_range_for_difficulty(difficulty)
+            attempt_limit = get_attempt_limit(difficulty)
+
     reset_game()
     st.rerun()
+
 
 
 if submit and st.session_state.status == "playing":
@@ -266,19 +310,39 @@ st.subheader("AI Adaptive Difficulty")
 
 if is_adaptive_ready(st.session_state.game_history):
     st.success("Adaptive difficulty unlocked!")
-    st.caption("AI recommendations coming soon.")
+
+    recommended = recommend_difficulty(
+        st.session_state.game_history,
+        difficulty
+    )
+
+    st.write(f"Current difficulty: {difficulty}")
+    st.write(f"Recommended difficulty: {recommended}")
+
+    if recommended != difficulty:
+        st.info(f"Recommended adjustment: {difficulty} → {recommended}")
+
+        if game_mode == "Adaptive":
+            st.caption("This adjustment will apply to your next completed-round restart.")
+
+        elif st.session_state.status in ("won", "lost"):
+            def accept_recommendation():
+                st.session_state.manual_difficulty = recommended
+
+            st.button(
+                "Accept Recommendation",
+                on_click=accept_recommendation
+            )
+
+    else:
+        st.caption("Your current difficulty is appropriate.")
 
 else:
     completed = overall["total_games"]
     remaining = 5 - completed
 
     st.progress(completed / 5)
-
-    st.info(
-        f"Complete {remaining} more game(s) "
-        "to unlock adaptive difficulty."
-    )
-
+    st.info(f"Complete {remaining} more game(s) to unlock adaptive difficulty.")
 
 st.divider()
 st.caption("The Impossible Guesser 2.0")
