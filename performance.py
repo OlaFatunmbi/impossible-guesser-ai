@@ -1,4 +1,11 @@
-def record_game(game_history, difficulty, attempts, status, score):
+def record_game(
+        game_history,
+        difficulty,
+        attempts,
+        status,
+        score,
+        adjustment=0
+):
     if status not in ("won", "lost"):
         return
 
@@ -6,7 +13,8 @@ def record_game(game_history, difficulty, attempts, status, score):
         "difficulty": difficulty,
         "attempts": attempts,
         "status": status,
-        "score": score
+        "score": score,
+        "adjustment": adjustment
     }
 
     game_history.append(game)

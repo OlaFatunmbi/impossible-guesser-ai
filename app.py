@@ -21,7 +21,9 @@ from performance import (
 
 from difficulty_engine import (
     recommend_difficulty,
-    DIFFICULTY_LEVELS
+    DIFFICULTY_LEVELS,
+    get_dynamic_settings,
+    recommend_dynamic_settings
 )
 
 st.set_page_config(
@@ -49,6 +51,9 @@ game_mode = st.sidebar.radio(
 if "adaptive_difficulty" not in st.session_state:
     st.session_state.adaptive_difficulty = "Normal"
 
+if "adaptive_adjustment" not in st.session_state:
+    st.session_state.adaptive_adjustment = 0
+
 if "manual_difficulty" not in st.session_state:
     st.session_state.manual_difficulty = "Normal"
 
@@ -67,8 +72,17 @@ if game_in_progress:
     st.sidebar.caption(
         "Finish your current game or start a new game to change settings."
     )
-attempt_limit = get_attempt_limit(difficulty)
-low, high = get_range_for_difficulty(difficulty)
+
+if game_mode == "Adaptive":
+    adjustment = st.session_state.adaptive_adjustment
+else:
+    adjustment = 0
+
+settings = get_dynamic_settings(difficulty, adjustment)
+
+low = settings["low"]
+high = settings["high"]
+attempt_limit = settings["attempt_limit"]
 
 st.sidebar.caption(f"Range: {low} to {high}")
 st.sidebar.caption(f"Attempts allowed: {attempt_limit}")
@@ -125,18 +139,24 @@ with col3:
 if new_game:
     if game_mode == "Adaptive":
         if st.session_state.status in ("won", "lost"):
-            st.session_state.adaptive_difficulty = recommend_difficulty(
+
+            settings = recommend_dynamic_settings(
                 st.session_state.game_history,
-                difficulty
+                difficulty,
+                adjustment
             )
 
-            difficulty = st.session_state.adaptive_difficulty
-            low, high = get_range_for_difficulty(difficulty)
-            attempt_limit = get_attempt_limit(difficulty)
+            st.session_state.adaptive_difficulty = settings["difficulty"]
+            st.session_state.adaptive_adjustment = settings["adjustment"]
+
+            difficulty = settings["difficulty"]
+            adjustment = settings["adjustment"]
+            low = settings["low"]
+            high = settings["high"]
+            attempt_limit = settings["attempt_limit"]
 
     reset_game()
     st.rerun()
-
 
 
 if submit and st.session_state.status == "playing":
@@ -199,7 +219,8 @@ if submit and st.session_state.status == "playing":
                 difficulty,
                 st.session_state.attempts,
                 st.session_state.status,
-                st.session_state.score
+                st.session_state.score,
+                adjustment
             )
 
             st.rerun()
@@ -311,23 +332,54 @@ st.subheader("AI Adaptive Difficulty")
 if is_adaptive_ready(st.session_state.game_history):
     st.success("Adaptive difficulty unlocked!")
 
-    recommended = recommend_difficulty(
-        st.session_state.game_history,
-        difficulty
-    )
+    if game_mode == "Adaptive":
+        recommended = recommend_dynamic_settings(
+            st.session_state.game_history,
+            difficulty,
+            adjustment
+        )
+    else:
+        recommended = get_dynamic_settings(
+            recommend_difficulty(
+                st.session_state.game_history,
+                difficulty
+            )
+        )
 
     st.write(f"Current difficulty: {difficulty}")
-    st.write(f"Recommended difficulty: {recommended}")
+    st.write(f"Recommended difficulty: {recommended['difficulty']}")
 
-    if recommended != difficulty:
-        st.info(f"Recommended adjustment: {difficulty} → {recommended}")
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Recommended Attempts",
+            recommended["attempt_limit"],
+            recommended["attempt_limit"] - attempt_limit
+        )
+
+    with col2:
+        st.metric(
+            "Recommended Maximum Number",
+            recommended["high"],
+            recommended["high"] - high
+        )
+
+    if (
+            recommended["difficulty"] != difficulty
+            or recommended["attempt_limit"] != attempt_limit
+            or recommended["high"] != high
+    ):
+        st.info("A difficulty adjustment is recommended.")
 
         if game_mode == "Adaptive":
-            st.caption("This adjustment will apply to your next completed-round restart.")
+            st.caption(
+                "This adjustment will apply when you start a new game after completing this round."
+            )
 
         elif st.session_state.status in ("won", "lost"):
             def accept_recommendation():
-                st.session_state.manual_difficulty = recommended
+                st.session_state.manual_difficulty = recommended["difficulty"]
 
             st.button(
                 "Accept Recommendation",
@@ -342,7 +394,9 @@ else:
     remaining = 5 - completed
 
     st.progress(completed / 5)
-    st.info(f"Complete {remaining} more game(s) to unlock adaptive difficulty.")
+    st.info(
+        f"Complete {remaining} more game(s) to unlock adaptive difficulty."
+    )
 
 st.divider()
 st.caption("The Impossible Guesser 2.0")
