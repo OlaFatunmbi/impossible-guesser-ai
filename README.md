@@ -1,4 +1,3 @@
-
 # The Impossible Guesser 2.0
 
 ## Project Overview
