@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "title": "Binary Search",
+    "tags": ["low_win_rate", "high_attempts"],
+    "strategy": "Start at the midpoint of the number range. Use higher and lower feedback to eliminate half of the remaining possibilities after each incorrect guess."
+  },
+  {
+    "id": 2,
+    "title": "Avoid Repeated Guesses",
+    "tags": ["low_win_rate", "losing_streak"],
+    "strategy": "Review your guess history before submitting another number. Avoid guessing numbers that have already been eliminated."
+  },
+  {
+    "id": 3,
+    "title": "Attempt Management",
+    "tags": ["high_attempts", "losing_streak"],
+    "strategy": "Treat every attempt as valuable. Choose guesses that eliminate the largest number of remaining possibilities."
+  },
+  {
+    "id": 4,
+    "title": "Temperature Awareness",
+    "tags": ["low_win_rate", "high_attempts"],
+    "strategy": "Use temperature and progress hints alongside higher and lower feedback. Narrow your search without ignoring previously established boundaries."
+  },
+  {
+    "id": 5,
+    "title": "Advanced Challenge",
+    "tags": ["high_win_rate", "winning_streak"],
+    "strategy": "Challenge yourself with larger number ranges or fewer attempts while maintaining a systematic guessing strategy."
+  },
+  {
+    "id": 6,
+    "title": "Consistency",
+    "tags": ["balanced_performance"],
+    "strategy": "Focus on consistent decision-making rather than lucky guesses. Review previous results and refine your approach."
+  },
+  {
+    "id": 7,
+    "title": "Recovering From Losses",
+    "tags": ["losing_streak", "low_win_rate"],
+    "strategy": "Stay patient after consecutive losses. Use easier settings to practice narrowing the number range systematically before increasing difficulty."
+  },
+  {
+    "id": 8,
+    "title": "Efficient Scoring",
+    "tags": ["low_score", "high_attempts"],
+    "strategy": "Reduce unnecessary guesses to avoid score penalties. Prioritize efficient guesses that maximize information gained."
+  }
+]

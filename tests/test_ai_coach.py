@@ -1,3 +1,4 @@
+import json
 
 from unittest.mock import patch, MagicMock
 from ai_coach import generate_coaching
@@ -76,5 +77,8 @@ def test_performance_data_sent(mock_client):
         mock_client.return_value.models.generate_content.call_args.kwargs
     )
 
-    assert arguments["contents"] == str(SAMPLE_PERFORMANCE)
+    context = json.loads(arguments["contents"])
+
+    assert context["player_performance"] == SAMPLE_PERFORMANCE
+    assert len(context["retrieved_strategies"]) > 0
     assert arguments["model"] == "gemini-3.5-flash-lite"
