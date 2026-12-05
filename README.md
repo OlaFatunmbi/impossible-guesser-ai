@@ -144,33 +144,42 @@ impossible-guesser-ai/
 
 ## Application Screenshots
 
-### Game Interface
+### Game Homepage
 
-![Game Interface](assets/homepage.png)
+The main interface allows players to select their game
+mode, difficulty level, and AI coaching preferences.
 
-### Manual Mode
-
-![Manual Mode](assets/manual_mode.png)
+![Game Homepage](assets/homepage.png)
 
 ### Adaptive Difficulty
 
-![Adaptive Difficulty](assets/adaptive_mode.png)
+The system analyzes player performance and recommends
+difficulty adjustments based on recent game results.
 
-### Intelligent Guessing Hints
-
-![Gameplay Hints](assets/gameplay_hints.png)
+![Adaptive Difficulty](assets/adaptive_difficulty.png)
 
 ### Player Performance
 
-![Performance Dashboard](assets/performance.png)
+The performance dashboard displays completed games,
+wins, losses, win rate, average attempts, and scores.
+
+![Player Performance](assets/player_performance.png)
 
 ### Personalized AI Coaching
+
+The Gemini-powered AI coach generates personalized
+recommendations using player performance statistics
+and retrieved guessing strategies.
 
 ![AI Coaching](assets/ai_coaching.png)
 
 ### Automated Test Results
 
-![Test Results](assets/test_results.png)
+Pytest validates gameplay functionality, adaptive
+difficulty, AI integration, strategy retrieval,
+security guardrails, and error handling.
+
+![Automated Test Results](assets/pytest_results.png)
 
 ## Installation
 
