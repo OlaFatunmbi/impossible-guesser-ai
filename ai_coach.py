@@ -1,4 +1,5 @@
 import json
+from guardrails import sanitize_performance
 from google import genai
 from google.genai import types
 from retrieval import retrieve_strategies
@@ -7,6 +8,11 @@ from retrieval import retrieve_strategies
 def generate_coaching(api_key, performance_summary):
 
     try:
+
+        performance_summary = sanitize_performance(
+            performance_summary
+        )
+
         relevant_strategies = retrieve_strategies(
             performance_summary
         )
