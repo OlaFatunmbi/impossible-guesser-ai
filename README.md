@@ -232,6 +232,11 @@ playing normally.
 - Semantic strategy retrieval
 - Cloud deployment
 
+## Additional Documentation
+
+- [System Architecture](diagrams/architecture.md)
+- [AI Model Card](model_card.md)
+
 ## Author
 
 Ola Fatunmbi
