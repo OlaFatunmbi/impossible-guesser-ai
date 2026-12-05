@@ -1,5 +1,6 @@
 import random
 import streamlit as st
+from ai_coach import generate_coaching
 
 from logic_utils import (
     get_range_for_difficulty,
@@ -35,6 +36,10 @@ st.title("🎮 The Impossible Guesser 2.0")
 st.caption("Think smarter. Guess better.")
 
 st.sidebar.header("Game Settings")
+enable_ai_coach = st.sidebar.checkbox(
+    "Enable AI Coach",
+    value=True
+)
 game_in_progress = (
         st.session_state.get("status") == "playing"
         and st.session_state.get("attempts", 0) > 0
@@ -397,6 +402,64 @@ else:
     st.info(
         f"Complete {remaining} more game(s) to unlock adaptive difficulty."
     )
+
+
+st.divider()
+
+if enable_ai_coach:
+
+    st.subheader("🧠 AI Game Coach")
+
+    if "ai_advice" not in st.session_state:
+        st.session_state.ai_advice = ""
+
+    if is_adaptive_ready(st.session_state.game_history):
+
+        st.caption(
+            "Receive personalized advice based on your recent performance."
+        )
+
+        if st.button("Get AI Coaching"):
+
+            performance_summary = {
+                "total_games": overall["total_games"],
+                "recent_games": recent["total_games"],
+                "recent_wins": recent["wins"],
+                "recent_losses": recent["losses"],
+                "recent_win_rate": recent["win_rate"],
+                "average_attempts": recent["average_attempts"],
+                "average_score": recent["average_score"],
+                "streak_status": streak["status"],
+                "streak_count": streak["count"],
+                "difficulty": difficulty,
+                "minimum_number": low,
+                "maximum_number": high,
+                "attempt_limit": attempt_limit
+            }
+
+            with st.spinner("AI is analyzing your performance..."):
+
+                try:
+                    st.session_state.ai_advice = generate_coaching(
+                        st.secrets["GEMINI_API_KEY"],
+                        performance_summary
+                    )
+
+                except Exception:
+                    st.session_state.ai_advice = (
+                        "AI coaching is temporarily unavailable. "
+                        "You can continue playing normally."
+                    )
+
+        if st.session_state.ai_advice:
+            st.info(st.session_state.ai_advice)
+
+    else:
+        remaining = 5 - overall["total_games"]
+
+        st.info(
+            f"Complete {remaining} more game(s) to unlock AI coaching."
+        )
 
 st.divider()
 st.caption("The Impossible Guesser 2.0")
