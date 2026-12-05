@@ -13,9 +13,13 @@ def generate_coaching(api_key, performance_summary):
             performance_summary
         )
 
-        relevant_strategies = retrieve_strategies(
-            performance_summary
-        )
+        try:
+            relevant_strategies = retrieve_strategies(
+        performance_summary
+            )
+
+        except (OSError, ValueError, KeyError, TypeError):
+            relevant_strategies = []
 
         coaching_context = {
             "player_performance": performance_summary,
@@ -37,6 +41,9 @@ def generate_coaching(api_key, performance_summary):
                     "Analyze the player's recent performance "
                     "and use the retrieved strategies to provide "
                     "personalized coaching. "
+                    "If no retrieved strategies are available, "
+                    "use the player's performance statistics "
+                    "to provide general guessing advice. "
                     "Explain why the recommended strategies "
                     "are useful for this specific player. "
                     "Do not simply repeat the strategies word for word. "
