@@ -1,64 +1,40 @@
-# 💭 Reflection: Game Glitch Investigator
+# Project Reflection — The Impossible Guesser 2.0
 
-Answer each question in 3 to 5 sentences. Be specific and honest about what actually happened while you worked. This is about your process, not trying to sound perfect.
+## Project Development
 
-## 1. What was broken when you started?
+My goal for this project was to transform my original number guessing game into a stronger, smarter, and more reliable applied AI system. Rather than simply adding artificial intelligence to the existing game, I wanted to create an experience that adapts to individual players and helps them improve.
 
-- What did the game look like the first time you ran it?
-- List at least two concrete bugs you noticed at the start  
-  (for example: "the hints were backwards").
+## Design Decisions
 
-- the game would not be allowed to reset.
-- the game would always put "Go Lower" no matter what the number is?
+One of my main contributions was introducing two game modes: Manual and Adaptive. I wanted players to have the freedom to select their own difficulty while also having the option to let the system adjust difficulty based on their performance.
+I decided that five completed games would provide an initial performance sample without making players wait too long. I also wanted the system to continuously analyze performance rather than make a single recommendation.
+Another important decision was allowing additional attempts for struggling Beginner players and expanding the number range for successful Expert players.
 
-**Bug Reproduction Log**
+## Challenges
 
-Document at least 3 bugs you found. Add rows as needed.
+One of the biggest challenges was integrating an external AI model. I encountered API limitations, dependency installation problems, and model availability issues. I eventually established a working connection with Google's Gemini API.
+I also encountered issues involving difficulty adjustments, session state, and AI coaching responses. Resolving these problems helped me better understand how different software components communicate and depend on one another.
 
-| Input | Expected Behavior | Actual Behavior | Console Output / Error |
-|--20---|----"Go Higher"----|"Go Lower"(hint)-|--------"None"----------|
-|new game|--reset numbers---|not allowed reset|---------None-----------|
-|---0---|--- not allowed----|allowed as a guess|-------"Go Lower"------|
+## Knowledge and Skills Gained
 
+Throughout this project, I developed a better understanding of:
+- Modular software architecture.
+- Generative AI integration.
+- Retrieval-Augmented Generation (RAG).
+- Rule-based adaptive systems.
+- Automated testing and mock testing.
+- API integration and error handling.
+- AI security guardrails.
+- Git and GitHub version control.
+- Technical documentation.
+I learned that developing an AI-powered application involves more than generating responses. Reliability, security, testing, and the overall user experience are equally important.
 
----
+## Future Improvements
 
-## 2. How did you use AI as a teammate?
+If I continue developing this project, I would like to introduce persistent player profiles, long-term performance tracking, additional game modes, and more advanced personalization.
+I would also like to deploy the application publicly so other users can experience the game and provide feedback.
 
-- Which AI tools did you use on this project (for example: ChatGPT, Gemini, Copilot)?
-- I used Claude.ai
-- Give one example of an AI suggestion that was correct (including what the AI suggested and how you verified the result).
-- I had to fix the "New Game" button to fully reset and allow the difficulty to be changed.
-- Give one example of an AI suggestion you did not accept as written (including what the AI suggested, why you rejected or changed it, and how you verified your version). It does not have to be a suggestion that was wrong: over-engineered, out of scope, harder to read, or a poor fit for this codebase all count.
-- It wanted me to fix the "Too High" by taking current_score - 5,but that makes the branches redundant as they both have the same.
+## Conclusion
 
----
-
-## 3. Debugging and testing your fixes
-
-- How did you decide whether a bug was really fixed?
-- I have to test it.
-- Describe at least one test you ran (manual or using pytest)  
-  and what it showed you about your code.
-- I had claude create a pytest in which 22 passed in 0.15s.
-- Did AI help you design or understand any tests? How?
-- Yes, AI helped me understand exactly what I was aiming for and what results are necessary to call it a success.
-
----
-
-## 4. What did you learn about Streamlit and state?
-
-- How would you explain Streamlit "reruns" and session state to a friend who has never used Streamlit?
-
-- Streamlit refreshes the code after every interaction, while session state acts like the app's memory so your info doesn't reset each time. 
----
-
-## 5. Looking ahead: your developer habits
-
-- What is one habit or strategy from this project that you want to reuse in future labs or projects?
-- Really using AI as a tool has helped tremendously, because even ifd I do not understand something, AI can help break it down.
-  - This could be a testing habit, a prompting strategy, or a way you used Git.
-- What is one thing you would do differently next time you work with AI on a coding task?
-- I would really ask AI to explain the code and each change it made and why, to help me better understand.
-- In one or two sentences, describe how this project changed the way you think about AI generated code.
-- This honestly taught me that AI does not actually know everything and may be incorrect. AI can be a useful tool but without understanding the code, I'm not doing much work.
+The Impossible Guesser 2.0 demonstrates my progress in software engineering and applied artificial intelligence. I successfully expanded a basic guessing game into a modular system that combines gameplay, performance analysis, adaptive difficulty, generative AI, and strategy retrieval.
+This project helped me gain practical experience in developing, testing, debugging, and documenting an AI-powered application. It also increased my confidence in building more advanced software projects in the future.
