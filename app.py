@@ -93,7 +93,9 @@ st.sidebar.caption(f"Range: {low} to {high}")
 st.sidebar.caption(f"Attempts allowed: {attempt_limit}")
 
 
+
 def reset_game():
+
     st.session_state.secret = random.randint(low, high)
     st.session_state.attempts = 0
     st.session_state.score = 0
@@ -101,19 +103,38 @@ def reset_game():
     st.session_state.history = []
     st.session_state.difficulty = difficulty
     st.session_state.feedback = []
+
+    st.session_state.active_settings = (
+        game_mode,
+        difficulty,
+        low,
+        high,
+        attempt_limit
+    )
+
     st.session_state.round_id = (
             st.session_state.get("round_id", 0) + 1
     )
 
 
+
 if "game_history" not in st.session_state:
     st.session_state.game_history = []
 
-if "secret" not in st.session_state:
+current_settings = (
+    game_mode,
+    difficulty,
+    low,
+    high,
+    attempt_limit
+)
+
+if (
+        "secret" not in st.session_state
+        or st.session_state.get("active_settings") != current_settings
+):
     reset_game()
 
-if st.session_state.get("difficulty") != difficulty:
-    reset_game()
 
 
 st.subheader("Make a guess")
@@ -228,7 +249,7 @@ if submit and st.session_state.status == "playing":
                 adjustment
             )
 
-            st.rerun()
+        st.rerun()
 
 
 if st.session_state.status == "won":
@@ -407,11 +428,25 @@ else:
 st.divider()
 
 if enable_ai_coach:
-
     st.subheader("🧠 AI Game Coach")
+
+    current_coaching_state = (
+        overall["total_games"],
+        difficulty,
+        low,
+        high,
+        attempt_limit
+    )
 
     if "ai_advice" not in st.session_state:
         st.session_state.ai_advice = ""
+
+    if (
+            st.session_state.get("coaching_state")
+            != current_coaching_state
+    ):
+        st.session_state.ai_advice = ""
+        st.session_state.coaching_state = current_coaching_state
 
     if is_adaptive_ready(st.session_state.game_history):
 
@@ -438,11 +473,14 @@ if enable_ai_coach:
             }
 
             with st.spinner("AI is analyzing your performance..."):
-
                 try:
-                    st.session_state.ai_advice = generate_coaching(
+                    response = generate_coaching(
                         st.secrets["GEMINI_API_KEY"],
                         performance_summary
+                    )
+
+                    st.session_state.ai_advice = (
+                            response or "No coaching response received. Please try again."
                     )
 
                 except Exception:
@@ -455,7 +493,7 @@ if enable_ai_coach:
             st.info(st.session_state.ai_advice)
 
     else:
-        remaining = 5 - overall["total_games"]
+        remaining = max(0, 5 - overall["total_games"])
 
         st.info(
             f"Complete {remaining} more game(s) to unlock AI coaching."
