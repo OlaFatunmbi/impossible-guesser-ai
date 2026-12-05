@@ -1,78 +1,254 @@
-# 🎮 Game Glitch Investigator: The Impossible Guesser
 
-## 🚨 The Situation
+# The Impossible Guesser 2.0
 
-You asked an AI to build a simple "Number Guessing Game" using Streamlit.
-It wrote the code, ran away, and now the game is unplayable. 
+## Project Overview
 
-- You can't win.
-- The hints lie to you.
-- The secret number seems to have commitment issues.
+The Impossible Guesser 2.0 is an AI-powered number
+guessing game that adapts to player performance and
+provides personalized coaching.
 
-## 🛠️ Setup
+This project extends the original Game Glitch
+Investigator into a modular applied AI system that
+combines traditional game logic, performance analysis,
+adaptive difficulty, generative AI, and
+Retrieval-Augmented Generation (RAG).
 
-1. Install dependencies: `pip install -r requirements.txt`
-2. Run the broken app: `python -m streamlit run app.py`
+## Project Objectives
 
-## 🕵️‍♂️ Your Mission
+- Create an intelligent and engaging gaming experience.
+- Analyze player performance continuously.
+- Automatically adjust difficulty based on performance.
+- Generate personalized AI coaching.
+- Improve AI responses using a strategy knowledge base.
+- Implement security guardrails and reliable error handling.
+- Validate system functionality through automated testing.
 
-1. **Play the game.** Open the "Developer Debug Info" tab in the app to see the secret number. Try to win.
-2. **Find the State Bug.** Why does the secret number change every time you click "Submit"? Ask ChatGPT: *"How do I keep a variable from resetting in Streamlit when I click a button?"*
-3. **Fix the Logic.** The hints ("Higher/Lower") are wrong. Fix them.
-4. **Refactor & Test.** - Move the logic into `logic_utils.py`.
-   - Run `pytest` in your terminal.
-   - Keep fixing until all tests pass!
+## Key Features
 
-## 📝 Document Your Experience
+### Manual Mode
 
-- [ ] The game's purpose is to allow you to guess the specific number within a set of numbers for example, 1-100, the game will allow a certain amount of attempts before you are done. 
-- [ ] I found the "New Game" button never really reset the game at all, I also found that the "Go Lower/Higher" hint was actually incorrect. 
-- [ ] Fixed the guess-checking logic so the game correctly determines if the guess is valid, and also made sure invalid entries were not allowed.
+Players can select their preferred difficulty and
+receive AI coaching without automatic difficulty changes.
 
-## 📸 Demo Walkthrough
+### Adaptive Mode
 
-Describe your fixed game in numbered steps so a reader can follow along without watching a video:
+The system analyzes player performance after five
+completed games and continuously evaluates recent
+results to recommend or automatically adjust difficulty.
 
-1. Choose difficulty: Select between Easy, Normal, Hard on the sidebar.
-2. Number generator: The app picks a random integer within the range that you must guess.
-3. Enter guess: Type a number in the text box.
-4. Submit guess: Click "Submit Guess" and it checks to see if it is valid before passing through.
-5. Comparison: The guess is compared to the secret number and a hint is shown whether to guess a higher number or lower one.
-6. Score updates: As each guess is entered, the game takes 5 points away for every missed guess until you reach the answer or out of attempts.
+Players experiencing repeated losses receive easier
+conditions, while consistently successful players
+receive more challenging conditions.
 
-**Screenshot** *(optional)*: <!-- Insert a screenshot of your fixed, winning game here -->
+### Difficulty Levels
 
-## 🧪 Test Results
+| Difficulty | Number Range | Base Attempts |
+|------------|--------------|---------------|
+| Beginner   | 1-10         | 7             |
+| Easy       | 1-20         | 6             |
+| Normal     | 1-100        | 8             |
+| Hard       | 1-200        | 7             |
+| Expert     | 1-500        | 6             |
 
+Dynamic adjustments can provide additional attempts
+at Beginner difficulty or expand the number range
+at Expert difficulty.
+
+### Intelligent Guessing Hints
+
+- Higher and lower feedback
+- Temperature-based hints
+- Getting warmer or colder feedback
+- Guess history
+- Performance-based scoring
+
+### AI Game Coach
+
+The application integrates Google's Gemini AI model
+to generate personalized coaching based on:
+
+- Recent win rate
+- Average attempts
+- Average score
+- Winning and losing streaks
+- Current difficulty settings
+
+Coaching is optional and generated on demand.
+
+### Retrieval-Augmented Generation (RAG)
+
+The system retrieves relevant guessing strategies
+from a local JSON knowledge base.
+
+Strategies are ranked using matching performance
+tags and supplied to Gemini as additional context.
+
+This allows the AI to generate more relevant and
+grounded coaching recommendations.
+
+### AI Guardrails
+
+- Approved performance field allowlist
+- Sensitive information filtering
+- Numeric input validation
+- Restricted AI access to game information
+- Separation between AI coaching and game logic
+- Graceful handling of AI service failures
+
+The secret number is not included in the AI coaching
+payload.
+
+## Technologies Used
+
+- Python
+- Streamlit
+- Google Gemini API
+- Google Gen AI SDK
+- JSON
+- Pytest
+- Git
+- GitHub
+- IntelliJ IDEA
+- Mermaid
+
+## System Architecture
+
+The application separates gameplay, performance
+analysis, difficulty adjustment, strategy retrieval,
+AI coaching, and security into independent modules.
+
+The generative AI model provides coaching but does
+not directly control game outcomes.
+
+## Project Structure
+
+```text
+impossible-guesser-ai/
+├── app.py
+├── logic_utils.py
+├── performance.py
+├── difficulty_engine.py
+├── ai_coach.py
+├── retrieval.py
+├── guardrails.py
+├── knowledge_base/
+│   └── strategies.json
+├── tests/
+├── assets/
+├── diagrams/
+├── requirements.txt
+├── ai_interactions.md
+├── reflection.md
+├── .gitignore
+└── README.md
 ```
 
-test_game_logic.py::TestParseGuess::test_valid_integer_in_range PASSED                                                                                            [  4%]
-test_game_logic.py::TestParseGuess::test_valid_float_string_truncates PASSED                                                                                      [  9%]
-test_game_logic.py::TestParseGuess::test_none_input_rejected PASSED                                                                                               [ 13%]
-test_game_logic.py::TestParseGuess::test_empty_string_rejected PASSED                                                                                             [ 18%]
-test_game_logic.py::TestParseGuess::test_non_numeric_rejected PASSED                                                                                              [ 22%]
-test_game_logic.py::TestParseGuess::test_above_range_rejected PASSED                                                                                              [ 27%]
-test_game_logic.py::TestParseGuess::test_below_range_rejected PASSED                                                                                              [ 31%]
-test_game_logic.py::TestParseGuess::test_lower_boundary_accepted PASSED                                                                                           [ 36%]
-test_game_logic.py::TestParseGuess::test_upper_boundary_accepted PASSED                                                                                           [ 40%]
-test_game_logic.py::TestParseGuess::test_respects_easy_difficulty_range PASSED                                                                                    [ 45%]
-test_game_logic.py::TestCheckGuess::test_correct_guess_wins PASSED                                                                                                [ 50%]
-test_game_logic.py::TestCheckGuess::test_guess_too_high_outcome_label PASSED                                                                                      [ 54%]
-test_game_logic.py::TestCheckGuess::test_guess_too_high_hint_says_go_lower PASSED                                                                                 [ 59%]
-test_game_logic.py::TestCheckGuess::test_guess_too_low_outcome_label PASSED                                                                                       [ 63%]
-test_game_logic.py::TestCheckGuess::test_guess_too_low_hint_says_go_higher PASSED                                                                                 [ 68%]
-test_game_logic.py::TestCheckGuess::test_both_ints_always_compared_numerically PASSED                                                                             [ 72%]
-test_game_logic.py::TestCheckGuess::test_numeric_edge_case_that_broke_lexicographic_comparison PASSED                                                             [ 77%]
-test_game_logic.py::TestUpdateScore::test_win_on_first_attempt_scores_high PASSED                                                                                 [ 81%]
-test_game_logic.py::TestUpdateScore::test_win_score_never_drops_below_minimum PASSED                                                                              [ 86%]
-test_game_logic.py::TestUpdateScore::test_too_high_always_penalizes PASSED                                                                                        [ 90%]
-test_game_logic.py::TestUpdateScore::test_too_low_always_penalizes PASSED                                                                                         [ 95%]
-test_game_logic.py::TestUpdateScore::test_unknown_outcome_leaves_score_unchanged PASSED                                                                           [100%]
+## Installation
 
-========================================================================== 22 passed in 0.15s ===========================================================================
+### 1. Clone the repository
 
+```bash
+git clone https://github.com/OlaFatunmbi/impossible-guesser-ai.git
+cd impossible-guesser-ai
 ```
 
-## 🚀 Stretch Features
+### 2. Install dependencies
 
-- [ ] [If you choose to complete Challenge 4, describe the Enhanced UI changes here — a screenshot is optional]
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+### 3. Configure the Gemini API key
+
+Create a directory named `.streamlit`.
+
+Inside the directory, create a file named `secrets.toml`.
+
+```toml
+GEMINI_API_KEY = "YOUR_API_KEY"
+```
+
+Never commit API keys or private credentials to GitHub.
+
+### 4. Run the application
+
+```bash
+python3 -m streamlit run app.py
+```
+
+## Automated Testing
+
+The project uses Pytest to validate:
+
+- Core game logic
+- Input validation
+- Difficulty settings
+- Performance analysis
+- Adaptive difficulty
+- Dynamic difficulty adjustments
+- AI coaching
+- RAG strategy retrieval
+- Security guardrails
+- API failure handling
+- Knowledge base failure handling
+
+Run the complete test suite:
+
+```bash
+python3 -m pytest -v --import-mode=importlib
+```
+
+AI integration tests use mocked API responses to avoid
+unnecessary API requests and provide repeatable results.
+
+## Reliability and Error Handling
+
+The application is designed to continue functioning
+when external AI services become unavailable.
+
+If the knowledge base cannot be loaded, the AI coach
+can generate advice using performance statistics alone.
+
+If the AI service fails, the player can continue
+playing normally.
+
+## Current Limitations
+
+- Player performance is stored within the current session.
+- AI coaching requires an internet connection and API key.
+- AI-generated recommendations may not always be accurate.
+- API usage is subject to provider limits.
+- Adaptive difficulty uses rule-based decision-making
+  rather than a trained machine learning model.
+- Strategy retrieval uses tag matching rather than
+  semantic vector search.
+
+## Future Improvements
+
+- Persistent player profiles
+- Long-term performance tracking
+- Personalized player dashboards
+- Additional game modes
+- Expanded strategy knowledge base
+- Semantic strategy retrieval
+- Cloud deployment
+
+## Author
+
+Ola Fatunmbi
+
+Computer Science Student
+
+California State University, Dominguez Hills
+
+## Acknowledgments
+
+This project was developed as an applied AI course
+final project with AI-assisted development.
+
+AI assistance was used for architecture
+planning, implementation guidance, debugging, and testing.
+
+I was key in feature selection,
+implementation, testing, troubleshooting, and
+verification of the application.
