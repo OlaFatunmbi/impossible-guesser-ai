@@ -142,6 +142,36 @@ impossible-guesser-ai/
 └── README.md
 ```
 
+## Application Screenshots
+
+### Game Interface
+
+![Game Interface](assets/homepage.png)
+
+### Manual Mode
+
+![Manual Mode](assets/manual_mode.png)
+
+### Adaptive Difficulty
+
+![Adaptive Difficulty](assets/adaptive_mode.png)
+
+### Intelligent Guessing Hints
+
+![Gameplay Hints](assets/gameplay_hints.png)
+
+### Player Performance
+
+![Performance Dashboard](assets/performance.png)
+
+### Personalized AI Coaching
+
+![AI Coaching](assets/ai_coaching.png)
+
+### Automated Test Results
+
+![Test Results](assets/test_results.png)
+
 ## Installation
 
 ### 1. Clone the repository
